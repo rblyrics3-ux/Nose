@@ -1,0 +1,88 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local mouse = player:GetMouse()
+
+local selectedNPC = nil
+local controlling = false
+
+-- GUI
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+gui.Name = "RayHub"
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.fromScale(0.25, 0.35)
+frame.Position = UDim2.fromScale(0.35, 0.3)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+
+local corner = Instance.new("UICorner", frame)
+corner.CornerRadius = UDim.new(0,15)
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.fromScale(1,0.15)
+title.Text = "RAY HUB"
+title.TextColor3 = Color3.new(1,1,1)
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
+title.BackgroundTransparency = 1
+
+-- BUTTON CREATOR
+local function createButton(text, posY)
+	local btn = Instance.new("TextButton", frame)
+	btn.Size = UDim2.fromScale(0.8,0.18)
+	btn.Position = UDim2.fromScale(0.1,posY)
+	btn.Text = text
+	btn.Font = Enum.Font.Gotham
+	btn.TextScaled = true
+	btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.BorderSizePixel = 0
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0,12)
+	return btn
+end
+
+local controlBtn = createButton("CONTROL NPC", 0.25)
+local freezeBtn = createButton("FREEZE NPC", 0.48)
+local duplicateBtn = createButton("DUPLICATE NPC", 0.71)
+
+-- NPC SELECTION
+mouse.Button1Down:Connect(function()
+	if mouse.Target then
+		local model = mouse.Target:FindFirstAncestorOfClass("Model")
+		if model and model:FindFirstChild("Humanoid") then
+			selectedNPC = model
+			warn("NPC seleccionado:", model.Name)
+		end
+	end
+end)
+
+-- CONTROL NPC
+controlBtn.MouseButton1Click:Connect(function()
+	if selectedNPC and selectedNPC:FindFirstChild("Humanoid") then
+		player.Character = selectedNPC
+		workspace.CurrentCamera.CameraSubject = selectedNPC.Humanoid
+	end
+end)
+
+-- FREEZE NPC
+freezeBtn.MouseButton1Click:Connect(function()
+	if selectedNPC and selectedNPC:FindFirstChild("HumanoidRootPart") then
+		selectedNPC.HumanoidRootPart.Anchored = true
+	end
+end)
+
+-- DUPLICATE NPC
+duplicateBtn.MouseButton1Click:Connect(function()
+	if selectedNPC then
+		local clone = selectedNPC:Clone()
+		clone.Parent = workspace
+		if clone:FindFirstChild("HumanoidRootPart") then
+			clone:SetPrimaryPartCFrame(
+				selectedNPC.HumanoidRootPart.CFrame * CFrame.new(3,0,0)
+			)
+		end
+	end
+end)
